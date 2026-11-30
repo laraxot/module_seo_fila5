@@ -38,4 +38,3 @@ Le asserzioni del test sono invariate.
 - Discussion: TODO
 
 Dev story: [phpstan-cleanup-seo.dev.md](./phpstan-cleanup-seo.dev.md)
-
