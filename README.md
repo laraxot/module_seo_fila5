@@ -23,7 +23,7 @@ configurazione restano nell'app ospite.
   <img src="https://raw.githubusercontent.com/laraxot/module_seo_fila5/dev/docs/manuals/assets/seo-admin-dashboard.webp" width="880" alt="Dashboard admin del modulo Seo">
 </p>
 
-[![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.3-777BB4.svg)](composer.json)
+[![PHP](https://img.shields.io/badge/PHP-%5E8.4-777BB4.svg)](composer.json)
 [![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20.svg)](https://laravel.com/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![PRs](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#contribuire)
