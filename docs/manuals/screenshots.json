@@ -7,19 +7,11 @@
       "fullPage": false,
       "settleMs": 1500,
       "captured": {
-<<<<<<< .merge_file_mIKxtc
         "at": "2026-12-01T11:26:53.854Z",
         "status": 200,
         "url": "http://trade.local/seo/admin/login",
         "bytes": 9306,
         "sha256": "32c02e107e32648f1d6af58df2f0ce2cc06fa519fde90a7b36be206f8b2f9cd5"
-=======
-        "at": "2026-12-01T11:23:46.358Z",
-        "status": 200,
-        "url": "http://localhost/seo/admin/login",
-        "bytes": 8272,
-        "sha256": "acb1e385c222df508256f76c3a20e7497ead80bafb7a05739d4f482e45487fd9"
->>>>>>> .merge_file_9PqoWA
       }
     },
     {
@@ -29,19 +21,11 @@
       "fullPage": false,
       "settleMs": 1500,
       "captured": {
-<<<<<<< .merge_file_mIKxtc
         "at": "2026-12-01T11:27:01.268Z",
         "status": 200,
         "url": "http://trade.local/seo/admin",
         "bytes": 15116,
         "sha256": "6f16d2760a16e7e871e108de472186a2ef1c45f97032d3a3f6095c4cd4491621"
-=======
-        "at": "2026-12-01T11:23:53.979Z",
-        "status": 200,
-        "url": "http://localhost/seo/admin",
-        "bytes": 13246,
-        "sha256": "121f61e3d356ca57ca5f803057e6b54d69c14f5e1af4520261ffb64bd978ab50"
->>>>>>> .merge_file_9PqoWA
       }
     },
     {
@@ -51,19 +35,11 @@
       "fullPage": false,
       "settleMs": 1500,
       "captured": {
-<<<<<<< .merge_file_mIKxtc
         "at": "2026-12-01T11:27:05.248Z",
         "status": 200,
         "url": "http://trade.local/seo/admin/setting",
         "bytes": 43692,
         "sha256": "b6f3f937b727e1940e9f5ffeaa8d39d88c79f5f6bcf6a6e2e1f82b1eb9e6c08f"
-=======
-        "at": "2026-12-01T11:23:57.436Z",
-        "status": 200,
-        "url": "http://localhost/seo/admin/setting",
-        "bytes": 38120,
-        "sha256": "8d9b2ae630029a09b59b7eba38a3d31e69776fb40b7e9201416be53636c116d6"
->>>>>>> .merge_file_9PqoWA
       }
     }
   ]
