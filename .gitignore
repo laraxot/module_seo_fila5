@@ -262,6 +262,8 @@ resources/lang
 # screenshot di comparazione visiva (artefatti locali)
 docs/project/visual-comparison/
 docs/visual-comparison/
+tests/coverage-*.*
+docs/screenshots/
 
 # --- entries uniti da laraxot/dev (sync merge) ---
 # da unione con laraxot/dev (pattern mancanti)
@@ -270,3 +272,6 @@ tests/coverage-*.xml
 tests/coverage-*.*
 # Indice vettoriale locale (non versionare)
 ruvector.db
+# Dipendenze: mai nel repo di un modulo/tema, a qualsiasi profondita' (ADR Xot 0044)
+node_modules/
+vendor/
