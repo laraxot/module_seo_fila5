@@ -35,7 +35,7 @@ Il suo valore sta nel mantenere lo stato mutabile costruito da chiamate successi
 
 Una `QueueableAction` espone un solo `execute(...)` **senza stato**: forzare questa
 forma spezzerebbe la semantica della facade coordinator. Per questo, secondo la tabella
-canonica di Xot ([Queueable Actions](../../Xot/docs/architecture/queueable-actions.md)),
+canonica di Xot ([Queueable Actions](../../Xot/docs/wiki/reference/raccolta-architettura.md#queueable-actions-16a9d37419)),
 un **Facade coordinator** appartiene a `app/Adapters/`, non a `app/Actions/`.
 
 ## Conversione applicata

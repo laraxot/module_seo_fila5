@@ -69,3 +69,7 @@ cd laravel
 
 Dettaglio dei gate e delle cause radice chiuse: [testing-and-quality.md](./testing-and-quality.md). Audit e lavoro in
 corso: [stories/0007-audit-qualita.story.md](./stories/0007-audit-qualita.story.md).
+
+## Raccolte tematiche
+
+- [Conoscenza](wiki/reference/raccolta-conoscenza.md) · 5 fonti

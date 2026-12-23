@@ -437,9 +437,9 @@ CREATE TABLE seo_scores (
 
 ### 11.3 Related PRDs
 - [Blog Module PRD](../../Blog/docs/prd.md)
-- [Cms Module PRD](../../Cms/docs/prd.md)
+- [Cms Module PRD](../../Cms/docs/wiki/reference/raccolta-funzionalita-parte-e.md#prd-6e41214146)
 - [Predict Module PRD](../Predict/docs/PRD.md) _(target mancante, verificato 2026-10-08)_
-- [Media Module PRD](../../Media/docs/PRD.md)
+- [Media Module PRD](../../Media/docs/wiki/reference/raccolta-funzionalita.md#prd-f3f7b39d67)
 
 ---
 

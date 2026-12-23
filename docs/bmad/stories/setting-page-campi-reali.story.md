@@ -12,7 +12,7 @@ related:
 
 ## Fase BMAD
 
-Build, dentro la story madre di Xot [setting-page-campi-reali](../../../../Xot/docs/bmad/stories/setting-page-campi-reali.story.md).
+Build, dentro la story madre di Xot [setting-page-campi-reali](../../../../Xot/docs/wiki/reference/raccolta-storie-e-requisiti.md#setting-page-campi-reali-story-47a083e70a).
 Richiesta dell'utente (testuale): "nei SettingPage il metodo getFormSchema non puo restituire [] in ogni modulo c'e'
 qualcosa da settare".
 

@@ -17,7 +17,7 @@ related:
 > componente `Head` appartenente a Seo. Nel contratto attuale Seo mantiene
 > politica e dati SEO, mentre la composizione del document head appartiene a
 > Cms. Consultare la [story canonica](../../../../../docs/stories/seo-head-maximum-schema-org-hreflang.story.md)
-> e l'[architettura Cms](../../../Cms/docs/seo-head-architecture.md) prima di
+> e l'[architettura Cms](../../../Cms/docs/wiki/reference/raccolta-architettura-parte-a.md#seo-head-architecture-6f556db3bd) prima di
 > modificare la documentazione o implementare nuove integrazioni.
 
 Questo documento descrive il componente Blade `Head` del modulo `Seo`, utilizzato per generare l'intera sezione `<head>` con meta tag SEO, dati strutturati schema.org, dark mode, Alpine.js e prevenzione FOUC.
