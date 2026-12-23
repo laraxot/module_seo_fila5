@@ -53,4 +53,15 @@ abstract class TestCase extends XotBaseTestCase
         config(['xra.pub_theme' => 'Meetup']);
         config(['xra.main_module' => 'Seo']);
     }
+
+    /**
+     * Il trait DatabaseTransactions ridefinisce connectionsToTransact() e nasconderebbe quello di XotBaseTestCase
+     * (connessioni non configurate saltate, una transazione per connessione fisica).
+     *
+     * @return array<int, string|null>
+     */
+    protected function connectionsToTransact()
+    {
+        return parent::connectionsToTransact();
+    }
 }

@@ -10,6 +10,8 @@ use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 use Modules\Cms\Actions\Head\ResolveRobotsPolicyAction;
 use Modules\Cms\Actions\Head\ResolveWrittenLocalesAction;
 use Modules\Cms\Models\Page;
+use Modules\Seo\Contracts\SitemapLastModifiedContract;
+use Modules\Seo\Contracts\SitemapLocalizedPathsContract;
 use Modules\Seo\Contracts\SitemapPathsContract;
 use Modules\Seo\Datas\SeoConfigData;
 use Modules\Xot\Actions\Cast\SafeStringCastAction;
@@ -22,7 +24,8 @@ use function Safe\preg_replace;
  *
  * Le pagine vengono dal CMS (JSON del tenant). Restano fuori: le pagine di prova (`tests.`), quelle dietro `auth`
  * (non indicizzabili) e quelle che hanno senso solo con un parametro (`tickets.confirmation` usa `?code`, un dato personale;
- * `segnalazione-dettaglio` e' uno schema). Niente `lastmod`: non c'e' una data affidabile per pagina (DCP-167).
+ * `segnalazione-dettaglio` e' uno schema). Niente `lastmod` per le pagine CMS: non c'e' una data affidabile (DCP-167);
+ * lo hanno solo le pagine dei moduli che la conoscono (`SitemapLastModifiedContract`, es. mercati e articoli).
  *
  * Le pagine di dettaglio (un articolo, un evento, una segnalazione) non sono pagine del CMS: le elencano i moduli che le possiedono
  * tramite `SitemapPathsContract` (DCP-273), registrati sotto il tag `SitemapPathsContract::TAG`. Seo non conosce i loro modelli.
@@ -57,6 +60,9 @@ final class BuildSitemapAction
             ));
             foreach ($pageLocales as $locale) {
                 $xml .= "  <url>\n    <loc>".$this->url($locale, $entry['path'])."</loc>\n";
+                if ($entry['lastmod'] !== null) {
+                    $xml .= '    <lastmod>'.htmlspecialchars($entry['lastmod'], ENT_XML1 | ENT_QUOTES, 'UTF-8')."</lastmod>\n";
+                }
                 if (count($pageLocales) > 1) {
                     foreach ($pageLocales as $alternate) {
                         $xml .= '    <xhtml:link rel="alternate" hreflang="'.$alternate.'" href="'.$this->url($alternate, $entry['path'])."\"/>\n";
@@ -76,7 +82,9 @@ final class BuildSitemapAction
      * `path`: percorso senza lingua ('' per la home, 'privacy', 'tickets/track', 'blog/{slug}', 'tickets/{id}').
      * `written`: lingue in cui la pagina CMS e' scritta (titolo e contenuto); `null` = nessuna restrizione (URL di dettaglio dei moduli).
      *
-     * @return list<array{path: string, written: list<string>|null}>
+     * `lastmod`: data dell'ultima modifica, solo se la fonte la conosce.
+     *
+     * @return list<array{path: string, written: list<string>|null, lastmod: string|null}>
      */
     private function indexableEntries(): array
     {
@@ -94,15 +102,18 @@ final class BuildSitemapAction
             if (array_key_exists($path, $aliases)) {
                 continue;
             }
-            $entries['/'.$path] = ['path' => $path, 'written' => app(ResolveWrittenLocalesAction::class)->execute($page)];
+            $entries['/'.$path] = ['path' => $path, 'written' => app(ResolveWrittenLocalesAction::class)->execute($page), 'lastmod' => null];
         }
 
         foreach (app()->tagged(SitemapPathsContract::TAG) as $source) {
             if ($source instanceof SitemapPathsContract) {
+                // lingue per percorso, se la fonte le conosce (mercato tradotto solo in alcune lingue)
+                $written = $source instanceof SitemapLocalizedPathsContract ? $source->writtenLocales() : [];
+                $modified = $source instanceof SitemapLastModifiedContract ? $source->lastModified() : [];
                 foreach ($source->execute() as $path) {
                     if (! str_starts_with(trim($path, '/'), 'tests/') && trim($path, '/') !== 'tests') {
                         // Una pagina CMS gia' vista conserva le sue lingue: il modulo che la elenca non ne sa nulla.
-                        $entries['/'.$path] ??= ['path' => $path, 'written' => null];
+                        $entries['/'.$path] ??= ['path' => $path, 'written' => $written[$path] ?? null, 'lastmod' => $modified[$path] ?? null];
                     }
                 }
             }

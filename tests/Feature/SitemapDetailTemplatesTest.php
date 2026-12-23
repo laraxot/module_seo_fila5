@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Assert;
 use Tests\TestCase;
@@ -11,6 +12,17 @@ use Tests\TestCase;
 use function Safe\simplexml_load_string;
 
 uses(TestCase::class);
+
+// Gli articoli di prova si salvano sulla connessione `blog` (MySQL dei test): senza transazione restavano nel database
+// e facevano fallire i test di Blog che contano gli articoli pubblicati. La richiesta a /sitemap.xml gira nello stesso
+// processo e vede le righe non ancora confermate.
+beforeEach(function (): void {
+    DB::connection('blog')->beginTransaction();
+});
+
+afterEach(function (): void {
+    DB::connection('blog')->rollBack();
+});
 
 /*
  * sitemap.xml (front-office completeness audit, item 1): the `{container}.view` CMS pages are detail templates with no record

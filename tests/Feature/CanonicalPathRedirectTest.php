@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Modules\Cms\Models\Page;
 use Tests\TestCase;
 
 use function Pest\Laravel\get;
@@ -23,5 +24,9 @@ it('redirects the duplicates with a 301 to the canonical path and keeps the quer
 ]);
 
 it('serves the canonical paths and everything that is not a localized page as they are', function (string $path): void {
+    // /tickets e' la pagina delle segnalazioni di Fixcity: nei progetti che non ce l'hanno non c'e' nulla da servire
+    if (str_contains($path, 'tickets') && Page::findUniqueBySlug('tickets') === null) {
+        $this->markTestSkipped('Il progetto non ha la pagina tickets (Fixcity).');
+    }
     get($path)->assertOk();
 })->with(['/it', '/it/tickets', '/en/tickets', '/up']);
