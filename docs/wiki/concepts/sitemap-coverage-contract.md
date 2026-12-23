@@ -14,14 +14,18 @@ qmd: "copertura sitemap: cosa deve essere elencato seo"
 
 Un percorso è in `sitemap.xml` **se e solo se** la sua pagina risponde 200 con quel contenuto per un anonimo. La sitemap non conosce i modelli; i proprietari dei dati dichiarano i propri URL implementando `SitemapPathsContract` e taggando la classe.
 
-## Fonti attive (2026-10-26)
+## Fonti di Predict
 
 | Tipo | URL | Fonte | Modulo |
 |---|---|---|---|
 | Pagine CMS | `/{lang}/{slug}` | `Page::query()` | Cms |
 | Blog (post) | `/{lang}/blog/{slug}` | `ThemeArticleQueries::publishedPostSlugs()` | Blog |
 | Eventi | `/{lang}/events/{slug}` | `ThemeArticleQueries::publishedEventSlugs()` | Blog |
-| Segnalazioni | `/{lang}/tickets/{id}` | `BuildPublicTicketsQueryAction` (public only) | Fixcity |
+| Mercati, risultati e rapporti | `/{lang}/predicts/{slug}`, `/{lang}/results/{slug}`, `/{lang}/reports/{slug}` | `ListPredictSitemapPathsAction` | Predict |
+
+Le fonti che conoscono le lingue di ogni pagina implementano `SitemapLocalizedPathsContract::writtenLocales()`. Il [contratto delle date](../../../app/Contracts/SitemapLastModifiedContract.php) associa a ogni percorso con data attendibile una stringa ISO 8601. IndexNow confronta la data con l’ultimo invio. Le pagine CMS prive di una data affidabile omettono `lastmod`.
+
+Il [contratto della ricerca](../../contracts/search-site-for-agents-action.md) limita i risultati agli URL della sitemap. Cms annuncia la ricerca nelle pagine HTML quando esiste la rotta `seo.agents.search`. I token di verifica dei motori configurati nel tenant compaiono solo in home.
 
 ## Esclusioni note
 

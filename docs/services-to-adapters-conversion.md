@@ -7,9 +7,9 @@ type: concept
 module: Seo
 tags: [seo, queueable-action, adapters, refactoring, no-services]
 created: 2026-07-16
-updated: 2026-07-16
+updated: 2026-11-19
 related:
-  - ../../Xot/docs/wiki/concepts/queueable-action-trait-mandatory.md
+  - ../../Xot/docs/architecture/queueable-actions.md
 status: active
 ---
 
@@ -35,20 +35,15 @@ Il suo valore sta nel mantenere lo stato mutabile costruito da chiamate successi
 
 Una `QueueableAction` espone un solo `execute(...)` **senza stato**: forzare questa
 forma spezzerebbe la semantica della facade coordinator. Per questo, secondo la tabella
-canonica di Xot ([queueable-action-trait-mandatory](../../Xot/docs/wiki/concepts/queueable-action-trait-mandatory.md)),
+canonica di Xot ([Queueable Actions](../../Xot/docs/architecture/queueable-actions.md)),
 un **Facade coordinator** appartiene a `app/Adapters/`, non a `app/Actions/`.
 
 ## Conversione applicata
 
-| Prima | Dopo |
-|-------|------|
-| `app/Services/MetatagService.php` (`Modules\Seo\Services\MetatagService`) | `app/Adapters/MetatagManager.php` (`Modules\Seo\Adapters\MetatagManager`) |
-
-- Codice invariato: stesso comportamento, solo namespace/cartella corretti.
-- Facade `Metatag` aggiornata (`getFacadeAccessor()` → `MetatagManager::class`).
-- `SeoServiceProvider` aggiornato (binding singleton + `provides()`).
-- Test aggiornati (Feature + Unit).
-- Il vecchio file rinominato `MetatagService.php.bak` (mai `git rm`).
+La facade [Metatag](../app/Facades/Metatag.php) usa [MetatagFacadeAdapter](../app/Adapters/MetatagFacadeAdapter.php).
+[SeoServiceProvider](../app/Providers/SeoServiceProvider.php) registra l'adapter e [MetatagState](../app/Adapters/MetatagState.php)
+come singleton. Le scritture passano dalle [azioni Metatag](../app/Actions/Metatag/).
+Il precedente `MetatagManager`, privo di chiamanti dopo la migrazione della facade, è archiviato con suffisso `.bak` (issue #64).
 
 ## Nota su GenerateSocialShareLinksAction
 

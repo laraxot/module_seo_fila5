@@ -8,13 +8,15 @@ use Modules\Seo\Filament\Pages\SettingPage;
 use Modules\Xot\Datas\Concerns\MakesFromTenantConfig;
 use Spatie\LaravelData\Data;
 
+use function Safe\preg_match;
+
 /**
  * Impostazioni di Seo del tenant corrente: `config/{tenant}/seo.php`.
  *
  * Si modificano dalla SettingPage del modulo (solo super-admin). Si legge con `SeoConfigData::make()` e non con
  * `config('seo.config.…')`: il config del modulo sostituisce quel ramo e un valore del tenant non arriverebbe.
  *
- * Una sola impostazione ha un lettore vivo: gli alias di pagina (middleware `RedirectToCanonicalPath` e sitemap).
+ * Le impostazioni comprendono la chiave IndexNow e gli alias di pagina (middleware `RedirectToCanonicalPath` e sitemap).
  * Titolo e descrizione del sito stanno nel file `metatag` (Tenant, `MetatagData`) e l'indicizzazione del `<head>` e'
  * di Cms (`ResolveRobotsPolicyAction`): non si duplicano qui.
  *
@@ -57,6 +59,28 @@ class SeoConfigData extends Data
             'target' => '',
         ],
     ];
+
+    /**
+     * Chiave IndexNow del sito (8-128 caratteri: lettere, cifre, trattini). Non e' un segreto: il protocollo la pubblica
+     * in `/{chiave}.txt`, da cui Bing, Yandex, Seznam e Naver verificano che le URL inviate siano nostre.
+     * Vuota = IndexNow spento (nessun file servito, nessun invio).
+     *
+     * @see Modules/Seo/docs/adr/0002-search-engine-presence.md
+     */
+    public ?string $indexnow_key = null;
+
+    /**
+     * La chiave IndexNow se e' nel formato del protocollo, altrimenti null.
+     *
+     * @see Modules/Seo/docs/contracts/submit-index-now-action.md
+     */
+    public function indexNowKey(): ?string
+    {
+        $configured = $this->indexnow_key ?? config('seo.config.indexnow.key');
+        $key = is_string($configured) ? trim($configured) : '';
+
+        return preg_match('/^[A-Za-z0-9-]{8,128}$/', $key) === 1 ? $key : null;
+    }
 
     /**
      * Un file scritto a mano o un form con righe incomplete non devono rompere ogni richiesta (il redirect e' un middleware

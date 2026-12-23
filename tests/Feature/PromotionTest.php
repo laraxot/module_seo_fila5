@@ -63,7 +63,7 @@ it('IndexNow sends nothing without a key', function (): void {
     config(['seo.config.indexnow.key' => null]);
     Http::fake();
 
-    Assert::assertSame(0, app(SubmitIndexNowAction::class)->execute(['https://predict.example/it/predicts/x']));
+    Assert::assertSame(0, app(SubmitIndexNowAction::class)->execute(['https://predict.example/it/predicts/x'])['submitted']);
     Http::assertNothingSent();
     $this->get('/indexnow.txt')->assertNotFound();
 });
@@ -79,7 +79,7 @@ it('IndexNow sends only the URLs of this host, with the public key file', functi
         'https://altro.example/spam',
     ]);
 
-    Assert::assertSame(2, $sent);
+    Assert::assertSame(2, $sent['submitted']);
     Http::assertSent(static fn (Request $r): bool => $r['host'] === 'predict.example'
         && $r['key'] === 'chiave-indexnow-1234'
         && $r['keyLocation'] === 'https://predict.example/indexnow.txt'

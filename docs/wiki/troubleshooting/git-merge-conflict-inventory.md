@@ -7,7 +7,7 @@ updated: 2026-09-26
 qmd: "git merge conflict inventory 2026 04 28"
 issues: []
 discussions: []
-status: active
+status: historical
 ---
 
 # Git Conflict Inventory
@@ -27,6 +27,4 @@ status: active
 ## Notes
 
 - Inventory generated from `rg -l "^(<<<<<<<|=======|>>>>>>>)"`.
-- Use this list as a volatile coordination map; re-open each file before editing because other agents may resolve items in parallel.
----
 - Use this list as a volatile coordination map; re-open each file before editing because other agents may resolve items in parallel.

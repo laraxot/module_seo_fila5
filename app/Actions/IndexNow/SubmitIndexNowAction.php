@@ -8,83 +8,122 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Modules\Seo\Datas\SeoConfigData;
 use Spatie\QueueableAction\QueueableAction;
 
 use function Safe\parse_url;
-use function Safe\preg_match;
 
 /**
- * Avvisa i motori IndexNow che questi URL sono nuovi o cambiati (protocollo: https://www.indexnow.org/documentation).
+ * Avvisa i motori IndexNow (Bing, Yandex, Seznam, Naver…) che delle URL del sito sono nuove o cambiate.
  *
- * Generica: chi pubblica qualcosa (un mercato, un articolo) chiama `onQueue()->execute($urls)`. Solo URL del sito,
- * massimo 10.000 per richiesta; senza chiave configurata (`seo.config.indexnow.key`, env INDEXNOW_KEY) non fa nulla.
+ * Un solo invio a `api.indexnow.org` basta: i motori aderenti se lo condividono. Bing alimenta anche la ricerca di
+ * ChatGPT e Copilot, quindi una pagina nuova arriva li' senza aspettare il crawler. Google non aderisce: per Google
+ * restano sitemap e Search Console.
+ *
+ * @contract docs/contracts/submit-index-now-action.md
+ *
+ * @see Modules/Seo/docs/adr/0002-search-engine-presence.md
  */
 final class SubmitIndexNowAction
 {
     use QueueableAction;
 
-    public const int MAX_URLS = 10000;
+    /** Limite del protocollo per una singola richiesta. */
+    public const int MAX_URLS_PER_REQUEST = 10000;
+
+    public const string DEFAULT_ENDPOINT = 'https://api.indexnow.org/indexnow';
+
+    /**
+     * @param  list<string>  $urls  URL assolute; quelle di un altro host si scartano
+     * @return array{submitted: int, skipped: int, statuses: list<int>}
+     */
+    public function execute(array $urls): array
+    {
+        $key = self::key();
+        $host = $this->siteHost();
+        if ($key === null || in_array($host, [null, 'localhost', '127.0.0.1'], true)) {
+            return ['submitted' => 0, 'skipped' => count($urls), 'statuses' => []];
+        }
+
+        $valid = [];
+        foreach ($urls as $url) {
+            if (filter_var($url, FILTER_VALIDATE_URL) !== false && $this->hostOf($url) === $host) {
+                $valid[$url] = true;
+            }
+        }
+        $valid = array_keys($valid);
+
+        $statuses = [];
+        $submitted = 0;
+        foreach (array_chunk($valid, self::MAX_URLS_PER_REQUEST) as $chunk) {
+            $status = $this->post($host, $key, $chunk);
+            $statuses[] = $status;
+            // 200 = ricevute; 202 = ricevute, chiave in verifica (primo invio).
+            if ($status === 200 || $status === 202) {
+                $submitted += count($chunk);
+            }
+        }
+
+        return ['submitted' => $submitted, 'skipped' => count($urls) - count($valid), 'statuses' => $statuses];
+    }
 
     /**
      * @param  list<string>  $urls
-     * @return int URL inviati (0 se disattivato o niente da inviare)
+     * @return int codice HTTP della risposta; 0 se il servizio non e' raggiungibile
      */
-    public function execute(array $urls): int
+    private function post(string $host, string $key, array $urls): int
     {
-        $key = self::key();
-        if ($key === null) {
-            return 0;
-        }
-
-        $host = parse_url(url('/'), PHP_URL_HOST);
-        if (! is_string($host) || $host === '' || in_array($host, ['localhost', '127.0.0.1'], true)) {
-            return 0;
-        }
-
-        // solo URL di questo host: il protocollo rifiuta l'intera richiesta se un URL e' di un altro dominio
-        $list = array_values(array_unique(array_filter(
-            $urls,
-            static fn (string $url): bool => parse_url($url, PHP_URL_HOST) === $host,
-        )));
-        if ($list === []) {
-            return 0;
-        }
-
-        // stesso schema degli URL inviati: con APP_URL in http dietro un proxy https il file chiave risultava su http
-        $scheme = parse_url($list[0], PHP_URL_SCHEME);
-        $keyLocation = (is_string($scheme) ? $scheme : 'https').'://'.$host.'/indexnow.txt';
-        $endpoint = config('seo.config.indexnow.endpoint');
-        $sent = 0;
-        foreach (array_chunk($list, self::MAX_URLS) as $chunk) {
-            try {
-                $response = Http::timeout(15)->asJson()->post(is_string($endpoint) ? $endpoint : 'https://api.indexnow.org/indexnow', [
+        try {
+            $response = Http::timeout(15)
+                ->acceptJson()
+                ->asJson()
+                ->post($this->endpoint(), [
                     'host' => $host,
                     'key' => $key,
-                    'keyLocation' => $keyLocation,
-                    'urlList' => $chunk,
+                    // Stesso schema e host delle URL inviate: dietro un proxy `url()` puo' restituire http.
+                    'keyLocation' => $this->schemeOf($urls[0]).'://'.$host.(SeoConfigData::make()->indexnow_key === null ? '/indexnow.txt' : '/'.$key.'.txt'),
+                    'urlList' => $urls,
                 ]);
-            } catch (ConnectionException $e) {
-                Log::warning('IndexNow non raggiungibile', ['error' => $e->getMessage()]);
+        } catch (ConnectionException $exception) {
+            Log::warning('IndexNow unreachable', ['error' => $exception->getMessage(), 'urls' => count($urls)]);
 
-                continue;
-            }
-            // 200 e 202 = ricevuto; 403 chiave non valida, 422 URL non dell'host, 429 troppe richieste
-            if (in_array($response->status(), [200, 202], true)) {
-                $sent += count($chunk);
-            } else {
-                Log::warning('IndexNow ha rifiutato la richiesta', ['status' => $response->status(), 'body' => mb_substr($response->body(), 0, 300)]);
-            }
+            return 0;
         }
 
-        return $sent;
+        if (! in_array($response->status(), [200, 202], true)) {
+            Log::warning('IndexNow refused the submission', ['status' => $response->status(), 'urls' => count($urls)]);
+        }
+
+        return $response->status();
     }
 
-    /** Chiave valida per il protocollo (8-128 caratteri a-z A-Z 0-9 -), oppure null. */
+    private function siteHost(): ?string
+    {
+        return $this->hostOf(url('/'));
+    }
+
+    private function hostOf(string $url): ?string
+    {
+        $host = parse_url($url, PHP_URL_HOST);
+
+        return is_string($host) && $host !== '' ? strtolower($host) : null;
+    }
+
+    private function schemeOf(string $url): string
+    {
+        return parse_url($url, PHP_URL_SCHEME) === 'http' ? 'http' : 'https';
+    }
+
+    private function endpoint(): string
+    {
+        $endpoint = config('seo.config.indexnow.endpoint');
+
+        return is_string($endpoint) && $endpoint !== '' ? $endpoint : self::DEFAULT_ENDPOINT;
+    }
+
     public static function key(): ?string
     {
-        $key = config('seo.config.indexnow.key');
-
-        return is_string($key) && preg_match('/^[a-zA-Z0-9-]{8,128}$/', $key) === 1 ? $key : null;
+        return SeoConfigData::make()->indexNowKey();
     }
 
     /** Risposta di /indexnow.txt: il file che dimostra che la chiave e' di questo sito. */

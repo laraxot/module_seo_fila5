@@ -5,42 +5,42 @@ declare(strict_types=1);
 return [
     'fields' => [
         'email' => [
-            'label' => 'Email',
-            'placeholder' => '',
-            'helper_text' => '',
-            'description' => '',
+            'label' => 'email',
+            'placeholder' => 'email',
+            'helper_text' => 'email',
+            'description' => 'email',
         ],
         'password' => [
-            'label' => 'Password',
-            'placeholder' => '',
-            'helper_text' => '',
-            'description' => '',
+            'label' => 'password',
+            'placeholder' => 'password',
+            'helper_text' => 'password',
+            'description' => 'password',
         ],
         'remember' => [
-            'label' => 'Remember',
-            'placeholder' => '',
-            'helper_text' => '',
-            'description' => '',
+            'label' => 'remember',
+            'placeholder' => 'remember',
+            'helper_text' => 'remember',
+            'description' => 'remember',
         ],
     ],
     'actions' => [
         'showPassword' => [
-            'label' => 'Mostra password',
+            'label' => 'showPassword',
             'icon' => 'showPassword',
-            'tooltip' => 'Mostra password',
+            'tooltip' => 'showPassword',
         ],
         'hidePassword' => [
-            'label' => 'Nascondi password',
+            'label' => 'hidePassword',
             'icon' => 'hidePassword',
-            'tooltip' => 'Nascondi password',
+            'tooltip' => 'hidePassword',
         ],
         'authenticate' => [
-            'label' => 'Authenticate',
+            'label' => 'authenticate',
             'icon' => 'authenticate',
-            'tooltip' => '',
+            'tooltip' => 'authenticate',
         ],
         'request' => [
-            'tooltip' => '',
+            'tooltip' => 'request',
         ],
     ],
 ];
