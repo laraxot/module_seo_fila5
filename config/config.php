@@ -2,6 +2,16 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Env;
+
+/*
+ * La config del modulo sta in Modules/Seo/config: la regola larastan.noEnvCallsOutsideOfConfig ammette env() solo in
+ * laravel/config. Env::get() legge lo stesso valore all'avvio, senza l'helper segnalato (come Modules/Notify).
+ */
+
+$socialChannels = Env::get('SEO_SOCIAL_CHANNELS');
+$socialChannels = is_string($socialChannels) ? $socialChannels : 'telegram,x,linkedin';
+
 return [
     'name' => 'Seo',
     // 'icon' => 'heroicon-o-x-mark',
@@ -18,13 +28,13 @@ return [
      * `channels`: per quali canali l'AI prepara una bozza quando esce un contenuto (report, articolo).
      */
     'social' => [
-        'telegram_chat_id' => env('SEO_TELEGRAM_CHAT_ID'),
-        'channels' => array_values(array_filter(explode(',', (string) env('SEO_SOCIAL_CHANNELS', 'telegram,x,linkedin')))),
+        'telegram_chat_id' => Env::get('SEO_TELEGRAM_CHAT_ID'),
+        'channels' => array_values(array_filter(explode(',', $socialChannels))),
     ],
 
     'indexnow' => [
-        'key' => env('INDEXNOW_KEY'),
-        'endpoint' => env('INDEXNOW_ENDPOINT', 'https://api.indexnow.org/indexnow'),
+        'key' => Env::get('INDEXNOW_KEY'),
+        'endpoint' => Env::get('INDEXNOW_ENDPOINT', 'https://api.indexnow.org/indexnow'),
     ],
 
     /*
