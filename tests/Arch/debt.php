@@ -12,7 +12,5 @@ declare(strict_types=1);
 
 return [
     // classi in un namespace Services (regola No Services, DCP-270); NoServicesTest le vede come cartelle
-    'services' => [
-        'Modules\Seo\Services\MetatagService',
-    ],
+    'services' => [],
 ];
