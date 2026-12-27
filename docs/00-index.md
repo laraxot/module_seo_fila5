@@ -1,68 +1,53 @@
 ---
-title: "00 index"
-type: note
-tags: [documentation]
-created: 2026-09-26
-updated: 2026-09-26
-qmd: "00 index"
-issues: []
-discussions: []
-status: superseded
-superseded_by: index.md
+title: "Seo: mappa dei file della documentazione"
+type: index
+status: active
+module: Seo
+tags: [seo, indice]
+qmd: "seo indice documentazione mappa pagine adr contracts stories"
 ---
 
-> Superseded dal 2026-10-08: l'indice canonico e' [index.md](./index.md). Contenuto conservato per storia.
+# Seo: mappa dei file della documentazione
 
-> Nota 2026-10-14: l'elenco di funzioni qui sotto (sitemap, SEO analytics, Schema.org) descrive piani, non codice, e "Test suite da implementare" e' falso (12 file di test in `tests/Unit` e `tests/Feature`). Stato verificato: [README.md](./README.md).
+Una riga per file. Il modulo presenta se stesso in [README.md](./README.md); l'indice per funzione e' [index.md](./index.md).
 
-# 📚 Indice Documentazione Modulo Seo
+## Pagine di riferimento
 
-**Status**: 🟡 In Progress
-**Module Version**: 1.0.0
+- [README.md](./README.md): cosa fa il modulo, tabella delle funzioni, comandi di qualita'.
+- [architecture.md](./architecture.md): confini del modulo, livelli di `app/`, regole di costruzione, redirect canonico.
+- [metatag.md](./metatag.md): facade `Metatag`, adapter, stato per richiesta, `MetatagData` e `MetatagDataContract`.
+- [services-to-adapters-conversion.md](./services-to-adapters-conversion.md): da `MetatagService` alla facade con adapter.
+- [social-share.md](./social-share.md): link di condivisione, componente Blade, widget, traduzioni.
+- [promotion.md](./promotion.md): post per i canali ufficiali e outreach, bozze scritte dall'AI e approvate a mano.
+- [configuration.md](./configuration.md): `SeoConfigData`, alias di pagina, chiave IndexNow, rotte, comandi artisan.
+- [testing-and-quality.md](./testing-and-quality.md): gate, mappa dei test, cause radice chiuse per PHPStan livello max.
+- [roadmap.md](./roadmap.md): cosa esiste oggi e cosa e' solo pianificato (JSON-LD di dettaglio, analytics).
+- [references.md](./references.md): pacchetti e letture esterne consultati.
+- [qmd-setup.md](./qmd-setup.md): ricerca locale nei docs con QMD.
 
-## Audit over-engineering
+## Decisioni (`adr/`)
 
-| Documento | Scopo |
-|-----------|--------|
-| [ponytail-audit-over-engineering.md](./ponytail-audit-over-engineering.md) | Findings Ponytail Seo (`node_modules`, interface) |
-| [Hub repo](../../../../docs/audit/ponytail-audit.md) _(target mancante, verificato 2026-10-14)_ | Audit repo-wide |
+- [adr/README.md](./adr/README.md): indice delle decisioni del modulo.
+- [adr/0001-robots-disallow-subset-of-head-noindex.md](./adr/0001-robots-disallow-subset-of-head-noindex.md): `Disallow` di `robots.txt` sottoinsieme del `noindex` del `<head>`.
+- [adr/0002-search-engine-presence.md](./adr/0002-search-engine-presence.md): presenza nei motori, IndexNow, nessun file "per l'AI", sameAs.
+- [adr/0003-sitemap-built-in-seo-fed-by-tagged-sources.md](./adr/0003-sitemap-built-in-seo-fed-by-tagged-sources.md): la sitemap la costruisce solo Seo, alimentata da sorgenti col tag `seo.sitemap.paths`.
+- [adr/0004-search-for-agents-endpoint.md](./adr/0004-search-for-agents-endpoint.md): ricerca per gli agenti AI su `/.well-known/search`.
 
-## 🎯 Lettura Essenziale
-1. [README.md](./README.md) - Panoramica del modulo SEO.
----
-## 🎯 Lettura Essenziale
-1. [README.md](./README.md) - Panoramica del modulo SEO.
-2. [roadmap.md](./roadmap.md) - Evoluzione 2026: AI Content Optimization & Schema.org.
+## Contratti (`contracts/`)
 
-## 🏗️ Core Features
-- 🏷️ **Meta Tag Management** - Tag dinamici, canonical URLs, meta descriptions.
-- 🗺️ **Sitemap Generation** - XML sitemap con multi-sitemap e ping automatico.
-- 📱 **OpenGraph & Social** - Tags OpenGraph, Twitter Cards, social previews.
-- 📊 **Schema.org Markup** - JSON-LD strutturato (Event, LocalBusiness, Article, Product).
-- 📈 **SEO Analytics** - Score calculation, keyword analysis, recommendations.
+- [contracts/README.md](./contracts/README.md): cosa promettono le Action che parlano con l'esterno.
+- [contracts/build-sitemap-action.md](./contracts/build-sitemap-action.md): `sitemap.xml`.
+- [contracts/build-robots-txt-action.md](./contracts/build-robots-txt-action.md): `robots.txt`.
+- [contracts/submit-index-now-action.md](./contracts/submit-index-now-action.md): invio delle URL a IndexNow.
+- [contracts/serve-index-now-key-action.md](./contracts/serve-index-now-key-action.md): file pubblico della chiave `/{chiave}.txt`.
+- [contracts/search-site-for-agents-action.md](./contracts/search-site-for-agents-action.md): ricerca per gli agenti.
 
-## 🔗 Integration Cross-Module
-- **[Schema.org Event Tasks](./task-schema-org-eventi.md)** - Task per implementazione Schema.org per eventi.
-- **[Meetup: Event Series Actions](../../meetup/docs/tasks-schema-org-event-series-actions.md) _(target mancante, verificato 2026-10-14)_** - Schema.org EventSeries.
-- **[Geo: Place & GeoCircle](../../geo/docs/tasks-schema-org-place-geocircle.md) _(target mancante, verificato 2026-10-14)_** - Schema.org Place.
+## Story (`stories/`)
 
-## 🧪 Qualità e Testing
-- ⚠️ Test suite da implementare (Pest)
-- ⚠️ PHPStan Level 10 da completare
+Numerate per modulo (`NNNN-titolo.story.md`, Xot ADR 0040); elenco completo nella cartella [stories/](./stories/).
 
-## 📦 Pacchetti Composer
-- [Riferimento composer packages](../../../../bashscripts/ai/wiki/memories/composer-packages-reference.md) - Nessuna dipendenza diretta; usa Xot
----
-- [Riferimento](../../../../docs/composer-packages-reference.md) _(target mancante, verificato 2026-10-14)_ | [Inventario 312 pacchetti](../../../../docs/architecture/composer-packages-full-inventory.md) _(target mancante, verificato 2026-10-14)_ - Nessuna dipendenza diretta; usa Xot
-
-## 🔗 Moduli Correlati
-- [Xot](../../Xot/docs/README.md) - Core framework e base classes.
-- [Meetup](../../meetup/docs/readme.md) _(target mancante, verificato 2026-10-14)_ - Schema.org Event integration.
-- [Geo](../../Geo/docs/README.md) - Schema.org Place integration.
-
----
-*Documentazione conforme agli standard Laraxot - DRY + KISS + SOLID*
-
-## Dependency Intelligence
-
-- [Dependency intelligence](dependency-intelligence.md)
+- [stories/0003-phpstan-cleanup-seo.story.md](./stories/0003-phpstan-cleanup-seo.story.md) e le [note di sviluppo](./stories/0003-phpstan-cleanup-seo.dev.md): pulizia PHPStan.
+- [stories/0005-services-to-actions-seo.story.md](./stories/0005-services-to-actions-seo.story.md): conversione di `MetatagService` in Adapter e Action.
+- [stories/0006-fo-audit-seo-path-aliases-fixcity.story.md](./stories/0006-fo-audit-seo-path-aliases-fixcity.story.md): audit del front office e alias di pagina.
+- [stories/0007-audit-qualita.story.md](./stories/0007-audit-qualita.story.md): audit di qualita' del modulo.
+- [stories/0004-docs-organization-pilot.story.md](./stories/0004-docs-organization-pilot.story.md): pilota di riorganizzazione dei docs.

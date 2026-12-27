@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Seo\Actions\Sitemap;
 
+use DateTimeInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Response;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
@@ -18,14 +20,18 @@ use Modules\Xot\Actions\Cast\SafeStringCastAction;
 use Spatie\QueueableAction\QueueableAction;
 
 use function Safe\preg_replace;
+use function Safe\strtotime;
 
 /**
  * sitemap.xml delle pagine pubbliche in tutte le lingue (Linee guida di design 4.3.9, DCP-166).
  *
  * Le pagine vengono dal CMS (JSON del tenant). Restano fuori: le pagine di prova (`tests.`), quelle dietro `auth`
  * (non indicizzabili) e quelle che hanno senso solo con un parametro (`tickets.confirmation` usa `?code`, un dato personale;
- * `segnalazione-dettaglio` e' uno schema). Niente `lastmod` per le pagine CMS: non c'e' una data affidabile (DCP-167);
- * lo hanno solo le pagine dei moduli che la conoscono (`SitemapLastModifiedContract`, es. mercati e articoli).
+ * `segnalazione-dettaglio` e' uno schema). `lastmod` solo dove c'e' una data vera: per una pagina CMS l'`updated_at`
+ * scritto nel suo JSON (mai la data del file, che cambia a ogni checkout: DCP-167), per le pagine dei moduli la data di
+ * `SitemapLastModifiedContract` (es. mercati, articoli, eventi). Senza data, niente `<lastmod>`.
+ *
+ * @see Modules/Seo/docs/adr/0003-sitemap-built-in-seo-fed-by-tagged-sources.md
  *
  * Le pagine di dettaglio (un articolo, un evento, una segnalazione) non sono pagine del CMS: le elencano i moduli che le possiedono
  * tramite `SitemapPathsContract` (DCP-273), registrati sotto il tag `SitemapPathsContract::TAG`. Seo non conosce i loro modelli.
@@ -102,7 +108,11 @@ final class BuildSitemapAction
             if (array_key_exists($path, $aliases)) {
                 continue;
             }
-            $entries['/'.$path] = ['path' => $path, 'written' => app(ResolveWrittenLocalesAction::class)->execute($page), 'lastmod' => null];
+            $entries['/'.$path] = [
+                'path' => $path,
+                'written' => app(ResolveWrittenLocalesAction::class)->execute($page),
+                'lastmod' => $this->lastModified($page),
+            ];
         }
 
         foreach (app()->tagged(SitemapPathsContract::TAG) as $source) {
@@ -129,12 +139,38 @@ final class BuildSitemapAction
      */
     private function indexableCmsPages(): Collection
     {
-        return Page::query()->get();
+        /** @var Builder<Page> $query */
+        $query = Page::query();
+
+        return $query->get();
+    }
+
+    /**
+     * Data W3C (`AAAA-MM-GG`) dell'ultima modifica scritta nel JSON della pagina (`updated_at`), o null se non c'e'.
+     *
+     * @see Modules/Seo/docs/adr/0003-sitemap-built-in-seo-fed-by-tagged-sources.md
+     */
+    private function lastModified(Page $page): ?string
+    {
+        $updatedAt = $page->getAttribute('updated_at');
+        if ($updatedAt instanceof DateTimeInterface) {
+            return $updatedAt->format('Y-m-d');
+        }
+
+        if (\is_string($updatedAt) && $updatedAt !== '') {
+            try {
+                return date('Y-m-d', strtotime($updatedAt));
+            } catch (\Throwable) {
+                return null;
+            }
+        }
+
+        return null;
     }
 
     private function pathOf(string $slug): string
     {
-        $slug = preg_replace('/\.index$/', '', $slug);
+        $slug = SafeStringCastAction::cast(preg_replace('/\.index$/', '', $slug));
 
         return $slug === 'home' ? '' : str_replace('.', '/', $slug);
     }

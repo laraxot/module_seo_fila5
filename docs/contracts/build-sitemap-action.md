@@ -65,6 +65,6 @@ Il sito non e' ancora indicizzato: nessuna invariante qui dice che una pagina en
 
 ## Limiti noti
 
-- Per le pagine CMS manca una data di modifica affidabile. La sitemap omette `lastmod` per queste pagine (DCP-167).
-- La prova di INV-3 si ferma a due lingue su quattro e viene saltata (`markTestSkipped`) se Blog non e' installato o se nessun modulo registra il tag; il commento che dice «questo progetto non lo fa per Blog» non e' piu' vero (`BlogServiceProvider.php` riga 32).
+- Per le pagine CMS la data del file non e' affidabile (cambia a ogni checkout, DCP-167): `<lastmod>` c'e' solo se il JSON della pagina ha `updated_at`, e vale quanto e' aggiornato quel campo.
+- La prova di INV-3 si ferma a due lingue su quattro e viene saltata (`markTestSkipped`) se Blog non e' installato o se nessun modulo registra il tag; un progetto con Blog registra il tag in `BlogServiceProvider`.
 - Un modulo che si dimentica il tag non compare in sitemap e non c'e' alcun errore (conseguenza dichiarata nell'ADR 0003).
