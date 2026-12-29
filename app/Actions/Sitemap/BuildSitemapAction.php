@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Response;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 use Modules\Cms\Actions\Head\GetRobotsPolicyAction;
-use Modules\Cms\Actions\Head\ResolveWrittenLocalesAction;
+use Modules\Cms\Actions\Head\GetWrittenLocalesAction;
 use Modules\Cms\Models\Page;
 use Modules\Seo\Contracts\SitemapLastModifiedContract;
 use Modules\Seo\Contracts\SitemapLocalizedPathsContract;
@@ -110,7 +110,7 @@ final class BuildSitemapAction
             }
             $entries['/'.$path] = [
                 'path' => $path,
-                'written' => app(ResolveWrittenLocalesAction::class)->execute($page),
+                'written' => app(GetWrittenLocalesAction::class)->execute($page),
                 'lastmod' => $this->lastModified($page),
             ];
         }
