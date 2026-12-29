@@ -104,13 +104,17 @@ final class BuildSitemapAction
                 continue;
             }
             $path = $this->pathOf($slug);
+            [$path, $written] = $this->normalizeLocalizedPath($path, app(GetWrittenLocalesAction::class)->execute($page));
             // Un alias risponde 301 alla pagina canonica (`SeoConfigData::pathAliases()`): in sitemap va solo l'URL finale.
             if (array_key_exists($path, $aliases)) {
                 continue;
             }
-            $entries['/'.$path] = [
+            $key = '/'.$path;
+            // Pagine sorelle per locale (`it.privacy`, `en.privacy`) condividono il path: unisci le locali.
+            $written = array_values(array_unique(array_merge($entries[$key]['written'] ?? [], $written)));
+            $entries[$key] = [
                 'path' => $path,
-                'written' => app(GetWrittenLocalesAction::class)->execute($page),
+                'written' => $written,
                 'lastmod' => $this->lastModified($page),
             ];
         }
@@ -178,5 +182,28 @@ final class BuildSitemapAction
     private function url(string $locale, string $path): string
     {
         return htmlspecialchars(url('/'.$locale.($path === '' ? '' : '/'.$path)), ENT_XML1 | ENT_QUOTES, 'UTF-8');
+    }
+
+    /**
+     * Gli slug CMS possono gia' includere la locale (`it.privacy` -> `it/privacy`):
+     * in quel caso la locale dello slug e' l'unica canonica, senza prefissarla
+     * di nuovo (`/it/it/privacy`, `/it/en/privacy`) ne' incrociarla con le altre.
+     *
+     * @param  list<string>  $written
+     * @return array{string, list<string>}
+     */
+    private function normalizeLocalizedPath(string $path, array $written): array
+    {
+        $locales = array_keys(LaravelLocalization::getSupportedLocales());
+        $segments = explode('/', trim($path, '/'));
+        $first = $segments[0];
+
+        if ($first === '' || ! in_array($first, $locales, true)) {
+            return [$path, $written];
+        }
+
+        array_shift($segments);
+
+        return [implode('/', $segments), [$first]];
     }
 }

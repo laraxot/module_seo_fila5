@@ -446,3 +446,7 @@ Riferimenti: [decisione harness del progetto](https://github.com/festionali/base
 - **Verifica**: `php .harness/bin/verify` dalla root controlla solo la struttura; la prova funzionale (Pest dell'owner, browser E2E) è separata. Senza group Pest o con suite non eseguita lo stato è **NON DIMOSTRATO**, mai PASS presunto.
 - **ECC**: un indice con marker di merge è invalido; citare una suite non significa averla eseguita (`pass`, `fail`, `non eseguito`).
 - **Second Brain**: QMD/Graphify e `.harness/memory/{facts,lessons}.md` sono puntatori a evidenza datata, non copie degli ADR.
+
+## 2026-12-29 — slug CMS gia' localizzati in sitemap
+
+`BuildSitemapAction` normalizza i path CMS che iniziano con una locale supportata (`it/privacy` da slug `it.privacy`): rimuove il prefisso dal path e usa quella locale come unica canonica, unendo le pagine sorelle per locale sullo stesso path. Evita URL a doppia locale (`/it/it/...`, `/it/en/...`) e pubblica le canoniche (`/it/privacy`, `/en/privacy`). - Rat-Man
