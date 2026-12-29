@@ -18,7 +18,7 @@ use function Safe\preg_match;
  *
  * Le impostazioni comprendono la chiave IndexNow e gli alias di pagina (middleware `RedirectToCanonicalPath` e sitemap).
  * Titolo e descrizione del sito stanno nel file `metatag` (Tenant, `MetatagData`) e l'indicizzazione del `<head>` e'
- * di Cms (`ResolveRobotsPolicyAction`): non si duplicano qui.
+ * di Cms (`GetRobotsPolicyAction`): non si duplicano qui.
  *
  * @see SettingPage
  */

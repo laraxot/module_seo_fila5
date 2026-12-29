@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Response;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
-use Modules\Cms\Actions\Head\ResolveRobotsPolicyAction;
+use Modules\Cms\Actions\Head\GetRobotsPolicyAction;
 use Modules\Cms\Actions\Head\ResolveWrittenLocalesAction;
 use Modules\Cms\Models\Page;
 use Modules\Seo\Contracts\SitemapLastModifiedContract;
@@ -55,9 +55,9 @@ final class BuildSitemapAction
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n"
             .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'."\n";
 
-        // Stessa regola del <head> (Cms `ResolveRobotsPolicyAction`): una URL `noindex` non va in sitemap e gli hreflang
+        // Stessa regola del <head> (Cms `GetRobotsPolicyAction`): una URL `noindex` non va in sitemap e gli hreflang
         // collegano solo le lingue in cui la pagina esiste davvero.
-        $policy = app(ResolveRobotsPolicyAction::class);
+        $policy = app(GetRobotsPolicyAction::class);
         foreach ($this->indexableEntries() as $entry) {
             $pageLocales = array_values(array_filter(
                 $locales,
@@ -100,7 +100,7 @@ final class BuildSitemapAction
         foreach ($this->indexableCmsPages() as $page) {
             $slug = app(SafeStringCastAction::class)->execute($page->getAttribute('slug'));
             // Stessa regola del <head> (pagine di prova, `auth.*`, modello di dettaglio `*.view`, alias che reindirizzano, pagine dietro `auth`).
-            if (! app(ResolveRobotsPolicyAction::class)->isPageIndexable($slug, $page->getAttribute('middleware'))) {
+            if (! app(GetRobotsPolicyAction::class)->isPageIndexable($slug, $page->getAttribute('middleware'))) {
                 continue;
             }
             $path = $this->pathOf($slug);
