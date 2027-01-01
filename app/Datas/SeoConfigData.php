@@ -61,6 +61,19 @@ class SeoConfigData extends Data
     ];
 
     /**
+     * Pagine sorelle con slug tradotto per lingua (es. `it/servizi` <-> `en/services`):
+     * senza questo legame la sitemap le vede come pagine diverse, ognuna monolingua,
+     * e non emette gli `hreflang` reciproci. Ogni riga mappa locale => percorso senza
+     * lingua; vale anche per i figli (`servizi/x` <-> `services/x`).
+     * Il tenant puo' sostituire la lista in `config/{tenant}/seo.php`.
+     *
+     * @var list<array<string, string>>
+     */
+    public array $localized_path_groups = [
+        ['it' => 'servizi', 'en' => 'services'],
+    ];
+
+    /**
      * Chiave IndexNow del sito (8-128 caratteri: lettere, cifre, trattini). Non e' un segreto: il protocollo la pubblica
      * in `/{chiave}.txt`, da cui Bing, Yandex, Seznam e Naver verificano che le URL inviate siano nostre.
      * Vuota = IndexNow spento (nessun file servito, nessun invio).
@@ -139,6 +152,33 @@ class SeoConfigData extends Data
             static fn (string $target, string $alias): bool => $target !== $alias && ! array_key_exists($target, $map),
             ARRAY_FILTER_USE_BOTH,
         );
+    }
+
+    /**
+     * Gruppi di percorsi tradotti ripuliti: solo righe locale => percorso testo,
+     * almeno due lingue, percorsi senza slash ai bordi.
+     *
+     * @return list<array<string, string>>
+     */
+    public function localizedPathGroups(): array
+    {
+        $groups = [];
+        foreach ($this->localized_path_groups as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            $group = [];
+            foreach ($row as $locale => $path) {
+                if (is_string($locale) && is_string($path) && trim($path, '/') !== '') {
+                    $group[$locale] = trim($path, '/');
+                }
+            }
+            if (count($group) > 1) {
+                $groups[] = $group;
+            }
+        }
+
+        return $groups;
     }
 
     /** `true` se almeno una riga non e' diventata un alias attivo: il form lo segnala invece di salvare in silenzio. */

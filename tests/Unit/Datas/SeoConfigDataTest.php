@@ -260,3 +260,8 @@ test('the aliases are no longer declared in the module config', function (): voi
 
     expect($config)->not->toHaveKey('path_aliases');
 });
+
+it('lega gli slug tradotti servizi/services per gli hreflang in sitemap', function (): void {
+    expect((new SeoConfigData)->localizedPathGroups())
+        ->toContain(['it' => 'servizi', 'en' => 'services']);
+});

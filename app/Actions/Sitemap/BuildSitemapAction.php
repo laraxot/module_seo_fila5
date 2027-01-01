@@ -62,19 +62,19 @@ final class BuildSitemapAction
             $pageLocales = array_values(array_filter(
                 $locales,
                 static fn (string $locale): bool => ($entry['written'] === null || in_array($locale, $entry['written'], true))
-                    && $policy->isIndexable('/'.$locale.'/'.$entry['path'], $locales),
+                    && $policy->isIndexable('/'.$locale.'/'.($entry['paths'][$locale] ?? $entry['path']), $locales),
             ));
             foreach ($pageLocales as $locale) {
-                $xml .= "  <url>\n    <loc>".$this->url($locale, $entry['path'])."</loc>\n";
+                $xml .= "  <url>\n    <loc>".$this->url($locale, $entry['paths'][$locale] ?? $entry['path'])."</loc>\n";
                 if ($entry['lastmod'] !== null) {
                     $xml .= '    <lastmod>'.htmlspecialchars($entry['lastmod'], ENT_XML1 | ENT_QUOTES, 'UTF-8')."</lastmod>\n";
                 }
                 if (count($pageLocales) > 1) {
                     foreach ($pageLocales as $alternate) {
-                        $xml .= '    <xhtml:link rel="alternate" hreflang="'.$alternate.'" href="'.$this->url($alternate, $entry['path'])."\"/>\n";
+                        $xml .= '    <xhtml:link rel="alternate" hreflang="'.$alternate.'" href="'.$this->url($alternate, $entry['paths'][$alternate] ?? $entry['path'])."\"/>\n";
                     }
                     if (in_array($default, $pageLocales, true)) {
-                        $xml .= '    <xhtml:link rel="alternate" hreflang="x-default" href="'.$this->url($default, $entry['path'])."\"/>\n";
+                        $xml .= '    <xhtml:link rel="alternate" hreflang="x-default" href="'.$this->url($default, $entry['paths'][$default] ?? $entry['path'])."\"/>\n";
                     }
                 }
                 $xml .= "  </url>\n";
@@ -90,7 +90,7 @@ final class BuildSitemapAction
      *
      * `lastmod`: data dell'ultima modifica, solo se la fonte la conosce.
      *
-     * @return list<array{path: string, written: list<string>|null, lastmod: string|null}>
+     * @return list<array{path: string, paths: array<string, string>, written: list<string>|null, lastmod: string|null}>
      */
     private function indexableEntries(): array
     {
@@ -112,8 +112,10 @@ final class BuildSitemapAction
             $key = '/'.$path;
             // Pagine sorelle per locale (`it.privacy`, `en.privacy`) condividono il path: unisci le locali.
             $written = array_values(array_unique(array_merge($entries[$key]['written'] ?? [], $written)));
+            $paths = array_merge($entries[$key]['paths'] ?? [], array_fill_keys($written, $path));
             $entries[$key] = [
                 'path' => $path,
+                'paths' => $paths,
                 'written' => $written,
                 'lastmod' => $this->lastModified($page),
             ];
@@ -127,7 +129,7 @@ final class BuildSitemapAction
                 foreach ($source->execute() as $path) {
                     if (! str_starts_with(trim($path, '/'), 'tests/') && trim($path, '/') !== 'tests') {
                         // Una pagina CMS gia' vista conserva le sue lingue: il modulo che la elenca non ne sa nulla.
-                        $entries['/'.$path] ??= ['path' => $path, 'written' => $written[$path] ?? null, 'lastmod' => $modified[$path] ?? null];
+                        $entries['/'.$path] ??= ['path' => $path, 'written' => $written[$path] ?? null, 'paths' => [], 'lastmod' => $modified[$path] ?? null];
                     }
                 }
             }
@@ -135,7 +137,58 @@ final class BuildSitemapAction
 
         ksort($entries, SORT_STRING);
 
-        return array_values($entries);
+        return array_values($this->mergeLocalizedPathGroups($entries));
+    }
+
+    /**
+     * Fonde le pagine sorelle con slug tradotto (`localizedPathGroups()`, es.
+     * `servizi`/`services` e i loro figli) in una sola entry con il percorso di
+     * ogni lingua: cosi' il rendering emette `hreflang` reciproci e `x-default`.
+     * Senza fusione ogni slug resta monolingua e gli alternate mancano.
+     *
+     * @param  array<string, array{path: string, paths: array<string, string>, written: list<string>|null, lastmod: string|null}>  $entries
+     * @return array<string, array{path: string, paths: array<string, string>, written: list<string>|null, lastmod: string|null}>
+     */
+    private function mergeLocalizedPathGroups(array $entries): array
+    {
+        foreach (SeoConfigData::make()->localizedPathGroups() as $group) {
+            $bySuffix = [];
+            foreach ($entries as $key => $entry) {
+                if ($entry['written'] === null) {
+                    continue;
+                }
+                foreach ($group as $locale => $base) {
+                    if (! in_array($locale, $entry['written'], true)) {
+                        continue;
+                    }
+                    if ($entry['path'] === $base || str_starts_with($entry['path'], $base.'/')) {
+                        $bySuffix[substr($entry['path'], strlen($base))][$locale] = $key;
+                    }
+                }
+            }
+            foreach ($bySuffix as $localeKeys) {
+                if (count($localeKeys) < 2) {
+                    continue;
+                }
+                $keep = null;
+                foreach ($localeKeys as $locale => $key) {
+                    if ($keep === null) {
+                        $keep = $key;
+
+                        continue;
+                    }
+                    $entries[$keep]['written'] = array_values(array_unique(array_merge($entries[$keep]['written'] ?? [], $entries[$key]['written'] ?? [])));
+                    $entries[$keep]['paths'][$locale] = $entries[$key]['path'];
+                    $lastmod = $entries[$key]['lastmod'];
+                    if ($lastmod !== null && ($entries[$keep]['lastmod'] === null || $lastmod > $entries[$keep]['lastmod'])) {
+                        $entries[$keep]['lastmod'] = $lastmod;
+                    }
+                    unset($entries[$key]);
+                }
+            }
+        }
+
+        return $entries;
     }
 
     /**

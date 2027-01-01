@@ -40,6 +40,13 @@ class SettingPage extends BaseSettingPage
                 ->columns(2)
                 ->defaultItems(0)
                 ->rules([$this->pathAliasesRule(...)]),
+            'localized_path_groups' => Repeater::make('localized_path_groups')
+                ->schema([
+                    TextInput::make('it')->required()->maxLength(255),
+                    TextInput::make('en')->required()->maxLength(255),
+                ])
+                ->columns(2)
+                ->defaultItems(0),
         ];
     }
 
