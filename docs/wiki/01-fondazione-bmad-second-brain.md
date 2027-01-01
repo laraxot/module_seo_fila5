@@ -829,10 +829,10 @@ ramo, quindi un valore del tenant non sarebbe mai arrivato. Ora leggono la Data,
   (`MetatagData` di Xot, impostazione del modulo Tenant); `Seo\Datas\MetatagData` e' uno stato in memoria riempito dalla facade
   `Metatag`, non legge la configurazione.
 - `indexable` (bozza di Codex): nessun lettore. Un interruttore "non indicizzare il sito" richiede di toccare Cms, che decide il
-  `<meta name="robots">` (`ResolveRobotsPolicyAction`) e non dipende da Seo; `robots.txt` con `Disallow: /` da solo non toglie le
+  `<meta name="robots">` (`GetRobotsPolicyAction`) e non dipende da Seo; `robots.txt` con `Disallow: /` da solo non toglie le
   pagine dall'indice (lo dice il commento di `BuildRobotsTxtAction`) e contraddice il `noindex`. Non aggiunto: servirebbe un punto di
   estensione in Cms. Mostrarlo ora sarebbe una bugia nel menu.
-- `BuildRobotsTxtAction::PRIVATE_SEGMENTS`: costante legata da un test a `ResolveRobotsPolicyAction::HIDDEN_SEGMENTS`, non una
+- `BuildRobotsTxtAction::PRIVATE_SEGMENTS`: costante legata da un test a `GetRobotsPolicyAction::HIDDEN_SEGMENTS`, non una
   preferenza.
 
 ## Verifica

@@ -35,7 +35,7 @@ richiesta (metatag) oppure nel file di configurazione del tenant (`SeoConfigData
 - Seo non conosce i modelli dei moduli che lo usano. Un modulo con pagine di dettaglio da indicizzare implementa
   `SitemapPathsContract` e si registra col tag `SitemapPathsContract::TAG` (`seo.sitemap.paths`) nel proprio service
   provider: vedi [ADR sitemap](./adr/0003-sitemap-built-in-seo-fed-by-tagged-sources.md).
-- L'esclusione dall'indice e' del `<head>` (`noindex`, deciso da Cms `ResolveRobotsPolicyAction`); `robots.txt` chiude
+- L'esclusione dall'indice e' del `<head>` (`noindex`, deciso da Cms `GetRobotsPolicyAction`); `robots.txt` chiude
   solo un sottoinsieme di quelle aree: vedi [ADR robots](./adr/0001-robots-disallow-subset-of-head-noindex.md).
 
 ## Livelli del codice (`app/`)
@@ -180,7 +180,7 @@ Sola lettura, ma un `Disallow` sbagliato chiude ai motori una pagina pubblica o 
 | SEO-ROBOTS-INV-1 | Ogni segmento riservato (`auth`, `area-personale`, `dashboard`, `notifications`, `profile`) e' chiuso in ogni lingua supportata, e `/*/admin` e' chiuso. | `SEO-ROBOTS-INV-1` |
 | SEO-ROBOTS-INV-2 | Il testo comincia con `User-agent: *`, dichiara la sitemap con URL assoluto e finisce con un a capo. | `SEO-ROBOTS-INV-2` |
 | SEO-ROBOTS-INV-3 | La rotta risponde 200 in `text/plain`. | `SEO-ROBOTS-INV-3` |
-| SEO-ROBOTS-INV-4 | Ogni segmento chiuso e' anche `noindex` nel `<head>` (`PRIVATE_SEGMENTS` ⊆ `ResolveRobotsPolicyAction::HIDDEN_SEGMENTS`): un `Disallow` non deve nascondere il `noindex` che toglie la pagina dall'indice. | `SEO-ROBOTS-INV-4` |
+| SEO-ROBOTS-INV-4 | Ogni segmento chiuso e' anche `noindex` nel `<head>` (`PRIVATE_SEGMENTS` ⊆ `GetRobotsPolicyAction::HIDDEN_SEGMENTS`): un `Disallow` non deve nascondere il `noindex` che toglie la pagina dall'indice. | `SEO-ROBOTS-INV-4` |
 | SEO-ROBOTS-INV-5 | Il file scritto da `seo:robots` e' identico all'output dell'Action (e con `--dry-run` il comando non scrive). | `SEO-ROBOTS-INV-5` |
 
 ## Effetti collaterali
@@ -193,7 +193,7 @@ Sola lettura, ma un `Disallow` sbagliato chiude ai motori una pagina pubblica o 
 
 ## Non fa
 
-- Non decide cosa e' `noindex`: lo decide Cms (`ResolveRobotsPolicyAction`); qui si chiude solo un sottoinsieme.
+- Non decide cosa e' `noindex`: lo decide Cms (`GetRobotsPolicyAction`); qui si chiude solo un sottoinsieme.
 - Non chiude `/api`, le pagine di prova (`/{lang}/tests`) ne' le aree di sviluppo: il file statico del progetto lo fa, l'Action no.
 - Non garantisce che il web server serva il suo output: vedi «Limiti noti».
 - Il test di INV-1 non controlla `Disallow: /admin` (senza lingua), che il codice scrive alla riga 41.
@@ -250,7 +250,7 @@ Il sito non e' ancora indicizzato: nessuna invariante qui dice che una pagina en
 | SEO-SITEMAP-INV-3 | Ogni percorso di una fonte taggata compare per ogni lingua supportata (il test controlla it ed en). Se cade, un contenuto di un modulo e' indicizzabile in una lingua sola. | `SEO-SITEMAP-INV-3` |
 | SEO-SITEMAP-INV-4 | Una fonte taggata che implementa `SitemapLastModifiedContract` porta in sitemap la sua data di ultima modifica come `<lastmod>`: una pagina inviata dopo quella data non e' ripresentata a IndexNow, una inviata prima si'. Il test non controlla il formato ATOM del testo. | `SEO-SITEMAP-INV-4` |
 | SEO-SITEMAP-INV-5 | Un percorso senza data vera non ha `<lastmod>`: mai una data inventata o uguale per tutti. | — (non dimostrato) |
-| SEO-SITEMAP-INV-6 | Restano fuori: pagine di prova (`tests/`), `auth.*`, pagine dietro `auth`, pagine che hanno senso solo con un parametro, alias che reindirizzano (si elenca l'URL finale), URL `noindex` secondo Cms `ResolveRobotsPolicyAction`. Se cade, la sitemap elenca URL che il `<head>` o il redirect smentiscono. | — (non dimostrato nel pacchetto; provato, senza group, da `Modules/Fixcity/tests/Feature/Pages/SeoLinksTest.php`: test «serves a valid sitemap with the public pages in every language and nothing private», «lists only final urls, never one that redirects», «lists no url that robots.txt blocks») |
+| SEO-SITEMAP-INV-6 | Restano fuori: pagine di prova (`tests/`), `auth.*`, pagine dietro `auth`, pagine che hanno senso solo con un parametro, alias che reindirizzano (si elenca l'URL finale), URL `noindex` secondo Cms `GetRobotsPolicyAction`. Se cade, la sitemap elenca URL che il `<head>` o il redirect smentiscono. | — (non dimostrato nel pacchetto; provato, senza group, da `Modules/Fixcity/tests/Feature/Pages/SeoLinksTest.php`: test «serves a valid sitemap with the public pages in every language and nothing private», «lists only final urls, never one that redirects», «lists no url that robots.txt blocks») |
 | SEO-SITEMAP-INV-7 | Con piu' lingue per una pagina, ogni `<url>` porta un `hreflang` per ciascuna delle sue lingue (per le pagine CMS: quelle in cui e' scritta; per le fonti taggate: tutte) e un `x-default` verso la lingua predefinita se presente. | — (non dimostrato: i test di Cms controllano gli hreflang del `<head>`, non quelli della sitemap) |
 | SEO-SITEMAP-INV-8 | Ogni URL e' escapata come XML (`htmlspecialchars` con `ENT_XML1`, riga 170): un percorso con `&` o `'` non rompe il documento. | — (non dimostrato) |
 | SEO-SITEMAP-INV-9 | L'ordine e' deterministico (per percorso, `ksort`) e una pagina CMS gia' vista conserva le sue lingue anche se una fonte taggata elenca lo stesso percorso (`??=`). | — (non dimostrato) |
@@ -268,7 +268,7 @@ Il sito non e' ancora indicizzato: nessuna invariante qui dice che una pagina en
 
 - I moduli proprietari espongono i percorsi tramite i contratti della sitemap (ADR 0003).
 - Non invia nulla ai motori: lo fa [SubmitIndexNowAction](submit-index-now-action.md); per Google conta la sitemap inviata da Search Console.
-- Non decide cosa e' `noindex`: lo decide Cms `ResolveRobotsPolicyAction`; qui lo si applica.
+- Non decide cosa e' `noindex`: lo decide Cms `GetRobotsPolicyAction`; qui lo si applica.
 - Non spezza la sitemap: il protocollo ammette 50.000 URL per file e la classe non ha un controllo (`rg 50000 Modules/Seo/app` e' vuoto). Con 4 lingue e un numero crescente di articoli e segnalazioni il limite e' raggiungibile; oggi non e' monitorato.
 
 ## Limiti noti

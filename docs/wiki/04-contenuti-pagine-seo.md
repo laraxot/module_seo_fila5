@@ -740,8 +740,8 @@ Verificate su un'installazione dove `/sitemap.xml` rispondeva 404. Le misure del
 
 - `SeoServiceProvider` e `Seo\Providers\RouteServiceProvider` devono definire `$module_dir` e `$module_ns`: senza, `XotBaseServiceProvider` registra il `RouteServiceProvider` di Xot e le `routes/web.php` di Seo non si caricano mai.
 - `routes/web.php` registra `GET /sitemap.xml` (`seo.sitemap`) e `GET /robots.txt` (`seo.robots`) con la sintassi `[Classe::class, '__invoke']`: la sola classe, dentro il gruppo con `namespace()` del provider, viene prefissata e lancia «Invalid route action».
-- `Actions/Robots/BuildRobotsTxtAction` chiude in ogni lingua i segmenti riservati e `/admin`, e scrive la riga `Sitemap:`. `PRIVATE_SEGMENTS` deve restare un sottoinsieme di `Cms\Actions\Head\ResolveRobotsPolicyAction::HIDDEN_SEGMENTS` (lo verifica `RobotsSegmentsMatchHeadPolicyTest`). `BuildRobotsTxtActionTest` e' scritto ma non eseguito: usa il TestCase di Seo, che richiede un database.
-- `BuildSitemapAction` elenca per ogni pagina solo le lingue con titolo scritto (stessa regola di `Cms\View\Components\Head`) e scarta le URL che `ResolveRobotsPolicyAction::isIndexable()` considera non indicizzabili; gli hreflang collegano solo le lingue elencate e `x-default` compare solo se la lingua predefinita e' fra quelle. Le URL di dettaglio dei moduli (`SitemapPathsContract`) restano senza restrizione di lingua. Dipendenza da sapere: se `ResolveRobotsPolicyAction` viene rinominata o spostata, `/sitemap.xml` risponde 500. `Cms` e' nell'elenco ammesso da `SitemapOwnershipTest`.
+- `Actions/Robots/BuildRobotsTxtAction` chiude in ogni lingua i segmenti riservati e `/admin`, e scrive la riga `Sitemap:`. `PRIVATE_SEGMENTS` deve restare un sottoinsieme di `Cms\Actions\Head\GetRobotsPolicyAction::HIDDEN_SEGMENTS` (lo verifica `RobotsSegmentsMatchHeadPolicyTest`). `BuildRobotsTxtActionTest` e' scritto ma non eseguito: usa il TestCase di Seo, che richiede un database.
+- `BuildSitemapAction` elenca per ogni pagina solo le lingue con titolo scritto (stessa regola di `Cms\View\Components\Head`) e scarta le URL che `GetRobotsPolicyAction::isIndexable()` considera non indicizzabili; gli hreflang collegano solo le lingue elencate e `x-default` compare solo se la lingua predefinita e' fra quelle. Le URL di dettaglio dei moduli (`SitemapPathsContract`) restano senza restrizione di lingua. Dipendenza da sapere: se `GetRobotsPolicyAction` viene rinominata o spostata, `/sitemap.xml` risponde 500. `Cms` e' nell'elenco ammesso da `SitemapOwnershipTest`.
 - Non verificato qui: le AC sui ticket (richiedono un modulo di dominio che registri una fonte `SitemapPathsContract`) e il contenuto delle URL di dettaglio oltre lo stato 200.
 
 ## stories/inbound-article-event-schema.story.md
@@ -926,7 +926,7 @@ Il piano iniziale metteva le Action in Seo, perché Seo possiede `MetatagData`, 
 2. **`Head::defaults()` è eager.** `laravel/head` esegue la closure al momento della registrazione (boot), non per richiesta: lingua,
    URL corrente e traduzioni non ci possono stare. `ApplySiteHeadDefaultsAction` come previsto non ha senso e non è stata scritta; i dati
    dipendenti dalla richiesta si scrivono a runtime nel componente.
-3. **Una sola regola, due consumatori.** Head e sitemap leggono le stesse Action di Cms (`ResolveRobotsPolicyAction`,
+3. **Una sola regola, due consumatori.** Head e sitemap leggono le stesse Action di Cms (`GetRobotsPolicyAction`,
    `ResolveWrittenLocalesAction`): la dipendenza Seo → Cms c'era già, nessuna nuova.
 
 ## Acceptance criteria
@@ -936,7 +936,7 @@ Il piano iniziale metteva le Action in Seo, perché Seo possiede `MetatagData`, 
       Nessun segnaposto e nessuna chiave grezza `metatag.*`: senza dato il tag si omette.
 - [x] `ResolveHreflangAlternatesAction` → `Modules/Cms/app/Actions/Head/`. URL assolute, self-reference, `x-default`, vuoto sotto due lingue,
       limitato alle lingue in cui la pagina è scritta.
-- [x] `ResolveRobotsPolicyAction` → `Modules/Cms/app/Actions/Head/`. Un solo elenco `HIDDEN_SEGMENTS`, letto da head e sitemap.
+- [x] `GetRobotsPolicyAction` → `Modules/Cms/app/Actions/Head/`. Un solo elenco `HIDDEN_SEGMENTS`, letto da head e sitemap.
 - [x] `BuildHeadSchemaAction` → `Modules/Cms/app/Actions/Head/`: home `Organization` + `WebSite`; pagine interne entità pagina + `BreadcrumbList`.
       Niente `FAQPage` (rich result terminato il 7-5-2026), `HowTo`, `SearchAction`. `Cms\BuildPageSchemaAction` resta e viene riusata per l'entità pagina.
 - [~] Una chiamata di pagina `Head::title(...)` non cancella le altre voci: il componente non chiama mai `Head::flush()`; **manca un test che lo provi**.
@@ -985,7 +985,7 @@ mancanti (hreflang, schema, `Head::title` che non cancella le altre voci).
 
 ## Secondo giro (2026-10-30)
 
-`BuildSitemapAction` non ha piu' una propria costante di pagine escluse: chiama `Cms\Actions\Head\ResolveRobotsPolicyAction::isPageIndexable($slug, $middleware)`, la stessa regola del `<head>`. Una pagina e' in sitemap se la sua lingua e' scritta (titolo **e** contenuto), non ha middleware `auth` e non e' una pagina di prova/riservata. Effetto misurato: 36 → 32 URL (fuori le due pagine di blog e due servizi con titolo inglese ma corpo italiano, ora `noindex`). Il test `tests/Unit/Actions/Robots/RobotsSegmentsMatchHeadPolicyTest.php` garantisce che ogni segmento chiuso da `robots.txt` (`BuildRobotsTxtAction::PRIVATE_SEGMENTS`) sia anche `noindex` nel `<head>`.
+`BuildSitemapAction` non ha piu' una propria costante di pagine escluse: chiama `Cms\Actions\Head\GetRobotsPolicyAction::isPageIndexable($slug, $middleware)`, la stessa regola del `<head>`. Una pagina e' in sitemap se la sua lingua e' scritta (titolo **e** contenuto), non ha middleware `auth` e non e' una pagina di prova/riservata. Effetto misurato: 36 → 32 URL (fuori le due pagine di blog e due servizi con titolo inglese ma corpo italiano, ora `noindex`). Il test `tests/Unit/Actions/Robots/RobotsSegmentsMatchHeadPolicyTest.php` garantisce che ogni segmento chiuso da `robots.txt` (`BuildRobotsTxtAction::PRIVATE_SEGMENTS`) sia anche `noindex` nel `<head>`.
 
 ## GitHub (tracciamento)
 
