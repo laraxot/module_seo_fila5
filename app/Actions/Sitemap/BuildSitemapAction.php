@@ -166,8 +166,15 @@ final class BuildSitemapAction
                     }
                 }
             }
-            foreach ($bySuffix as $localeKeys) {
+            foreach ($bySuffix as $suffix => $localeKeys) {
                 if (count($localeKeys) < 2) {
+                    $key = array_values($localeKeys)[0];
+                    foreach ($group as $locale => $base) {
+                        if (in_array($locale, $entries[$key]['written'] ?? [], true)) {
+                            $entries[$key]['paths'][$locale] = $base.$suffix;
+                        }
+                    }
+
                     continue;
                 }
                 $keep = null;

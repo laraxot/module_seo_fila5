@@ -263,5 +263,5 @@ test('the aliases are no longer declared in the module config', function (): voi
 
 it('lega gli slug tradotti servizi/services per gli hreflang in sitemap', function (): void {
     expect((new SeoConfigData)->localizedPathGroups())
-        ->toContain(['it' => 'servizi', 'en' => 'services']);
+        ->toContain(['it' => 'servizi', 'en' => 'services'], ['it' => 'profili', 'en' => 'profiles'], ['it' => 'annunci', 'en' => 'listings'], ['it' => 'classifica', 'en' => 'leaderboard']);
 });

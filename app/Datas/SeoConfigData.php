@@ -71,6 +71,9 @@ class SeoConfigData extends Data
      */
     public array $localized_path_groups = [
         ['it' => 'servizi', 'en' => 'services'],
+        ['it' => 'profili', 'en' => 'profiles'],
+        ['it' => 'annunci', 'en' => 'listings'],
+        ['it' => 'classifica', 'en' => 'leaderboard'],
     ];
 
     /**
